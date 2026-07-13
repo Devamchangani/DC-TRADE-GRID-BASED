@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DC TRADE · Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dc_trade.css') }}">
+  <script src="{{ url_for('static', filename='js/vendor/chart.umd.min.js') }}"></script>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ===================== TOP BAR ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="mark">DC</div>
+      <div><h1>DC&nbsp;TRADE</h1><small>GRID CONTROL DECK</small></div>
+    </div>
+
+    <div class="pill"><span id="dot-bot" class="dot"></span><span id="lbl-bot">bot —</span></div>
+    <div class="pill"><span id="dot-mt5" class="dot"></span><span id="lbl-mt5">MT5 —</span></div>
+
+    <div class="spacer"></div>
+
+    <div class="ctrl">
+      <label>Currency</label>
+      <div class="toggle" id="cur-toggle">
+        <button data-cur="USD" class="active">USD&nbsp;$</button>
+        <button data-cur="INR">INR&nbsp;₹</button>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <label>Refresh</label>
+      <select id="refresh-sel">
+        <option value="1">1s</option>
+        <option value="2">2s</option>
+        <option value="5" selected>5s</option>
+        <option value="10">10s</option>
+        <option value="30">30s</option>
+        <option value="0">Off</option>
+      </select>
+    </div>
+
+    <button class="iconbtn" id="btn-refresh" title="Refresh now">⟳</button>
+  </header>
+
+  <!-- ===================== LEFT NAV ===================== -->
+  <nav class="nav" id="nav">
+    <a data-tab="account" class="active"><span class="ix">01</span><span class="ic">◎</span>Account</a>
+    <a data-tab="active"><span class="ix">02</span><span class="ic">⊞</span>Active</a>
+    <a data-tab="analysis"><span class="ix">03</span><span class="ic">◑</span>Analysis</a>
+    <a data-tab="history"><span class="ix">04</span><span class="ic">≣</span>History</a>
+    <a data-tab="backtest"><span class="ix">05</span><span class="ic">⟿</span>Backtest</a>
+  </nav>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="main">
+
+    <!-- ---------- TAB 1: ACCOUNT ---------- -->
+    <section class="tab active" id="tab-account">
+      <div class="tabhead"><h2>Account Overview</h2>
+        <span class="sub" id="ov-meta">live snapshot</span></div>
+
+      <div class="kpis" id="ov-kpis"></div>
+
+      <div class="grid2">
+        <div class="panel">
+          <h3>Equity / Balance <span class="tag" id="eq-src">—</span></h3>
+          <div class="chartbox"><canvas id="chart-equity"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Bot status &amp; error log</h3>
+          <div id="ov-status" class="muted-card" style="margin-bottom:12px"></div>
+          <div class="log" id="ov-log"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Open grid baskets <span class="tag">click a basket to expand its trades</span></h3>
+        <div class="baskets" id="ov-baskets"></div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 2: ACTIVE ---------- -->
+    <section class="tab" id="tab-active">
+      <div class="tabhead"><h2>Active Trades</h2>
+        <span class="sub" id="act-meta">every open position</span></div>
+
+      <div class="kpis" id="act-kpis"></div>
+
+      <div class="panel">
+        <div class="filters">
+          <div class="ctrl"><label>Side</label>
+            <select id="act-side"><option>ALL</option><option>BUY</option><option>SELL</option></select></div>
+          <div class="ctrl"><label>Symbol</label>
+            <select id="act-symbol"><option>ALL</option>
+              {% for s in meta.symbols %}<option>{{ s }}</option>{% endfor %}</select></div>
+          <span class="fx-note" id="act-fx"></span>
+        </div>
+        <div class="t-scroll"><table id="act-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 3: ANALYSIS ---------- -->
+    <section class="tab" id="tab-analysis">
+      <div class="tabhead"><h2>Account Analysis</h2>
+        <span class="sub">
+          <select id="an-days" style="margin-left:6px">
+            <option value="7">7 days</option><option value="30">30 days</option>
+            <option value="90" selected>90 days</option><option value="365">1 year</option>
+            <option value="all">All time</option>
+          </select> of realized trades</span></div>
+
+      <div class="verdict" id="an-verdict" style="margin-bottom:16px"></div>
+
+      <div class="kpis" id="an-kpis"></div>
+
+      <div class="grid2">
+        <div class="panel"><h3>Cumulative realized P/L</h3>
+          <div class="chartbox"><canvas id="chart-cum"></canvas></div></div>
+        <div class="panel"><h3>Trade P/L distribution</h3>
+          <div class="chartbox"><canvas id="chart-dist"></canvas></div></div>
+      </div>
+
+      <div class="panel"><h3>Buy side vs Sell side</h3>
+        <div class="compare" id="an-sides"></div></div>
+
+      <div class="panel"><h3>By symbol</h3>
+        <div class="t-scroll"><table id="an-symbol"></table></div></div>
+    </section>
+
+    <!-- ---------- TAB 4: HISTORY ---------- -->
+    <section class="tab" id="tab-history">
+      <div class="tabhead"><h2>Trade History</h2>
+        <span class="sub">filter by date, side and symbol</span></div>
+
+      <div class="panel">
+        <div class="filters">
+          <div class="ctrl"><label>From</label><input type="date" id="h-from"></div>
+          <div class="ctrl"><label>To</label><input type="date" id="h-to"></div>
+          <div class="ctrl"><label>Side</label>
+            <select id="h-side"><option>ALL</option><option>BUY</option><option>SELL</option></select></div>
+          <div class="ctrl"><label>Symbol</label>
+            <select id="h-symbol"><option>ALL</option>
+              {% for s in meta.symbols %}<option>{{ s }}</option>{% endfor %}</select></div>
+          <button class="btn" id="h-apply">Apply</button>
+          <button class="btn" id="h-all">All time</button>
+          <span class="fx-note" id="h-fx"></span>
+        </div>
+        <div class="kpis" id="h-kpis"></div>
+        <div class="t-scroll"><table id="h-table"></table></div>
+      </div>
+    </section>
+
+    <!-- ---------- TAB 5: BACKTEST ---------- -->
+    <section class="tab" id="tab-backtest">
+      <div class="tabhead"><h2>Strategy Backtest</h2>
+        <span class="sub">replays the LIVE grid engine over historical bars — same entries, money-TP, per-side stop &amp; cooldown</span></div>
+
+      <div class="panel">
+        <div class="bt-controls">
+          <div class="ctrl"><label>Symbol</label>
+            <div class="toggle" id="bt-symbol">
+              <button data-sym="XAUUSD" class="active">XAUUSD</button>
+              <button data-sym="BTCUSD">BTCUSD</button>
+            </div></div>
+
+          <div class="ctrl"><label>Data source</label>
+            <div class="toggle" id="bt-source">
+              <button data-src="auto" class="active">Auto · free API</button>
+              <button data-src="upload">Upload file</button>
+              <button data-src="mt5" id="bt-mt5-btn">MT5</button>
+            </div></div>
+
+          <div class="ctrl bt-auto-only"><label>Timeframe</label>
+            <select id="bt-interval">
+              <option value="5m">5m</option><option value="15m">15m</option>
+              <option value="1h" selected>1h</option><option value="4h">4h</option>
+              <option value="1d">1d</option>
+            </select></div>
+
+          <div class="ctrl bt-auto-only"><label>Bars</label>
+            <select id="bt-bars">
+              <option value="500">500</option>
+              <option value="1000" selected>1000</option>
+              <option value="2000">2000</option>
+              <option value="5000">5000</option>
+            </select></div>
+
+          <div class="ctrl bt-upload-only" style="display:none"><label>CSV / Excel file</label>
+            <input type="file" id="bt-file" accept=".csv,.xlsx,.xls,.tsv"></div>
+
+          <button class="btn" id="bt-run">▶ Run backtest</button>
+        </div>
+        <div class="bt-hint" id="bt-hint"></div>
+      </div>
+
+      <div class="bt-status" id="bt-status"></div>
+
+      <div id="bt-results" style="display:none">
+        <div class="verdict" id="bt-verdict" style="margin-bottom:16px"></div>
+        <div class="kpis" id="bt-kpis"></div>
+
+        <div class="panel">
+          <h3>Equity curve <span class="tag" id="bt-src-tag">—</span></h3>
+          <div class="chartbox"><canvas id="chart-bt"></canvas></div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel"><h3>Run parameters</h3>
+            <div id="bt-params" class="bt-params"></div></div>
+          <div class="panel"><h3>Trade P/L distribution</h3>
+            <div class="chartbox"><canvas id="chart-bt-dist"></canvas></div></div>
+        </div>
+
+        <div class="panel"><h3>Closed trades <span class="tag" id="bt-tcount">—</span></h3>
+          <div class="t-scroll"><table id="bt-table"></table></div></div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>window.DC_META = {{ meta | tojson }};</script>
+<script src="{{ url_for('static', filename='js/dc_trade.js') }}"></script>
+</body>
+</html>

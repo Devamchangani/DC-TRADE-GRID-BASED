@@ -1,0 +1,14 @@
+# DC TRADE — Python dependencies
+#
+# MetaTrader5 is a Windows-only package (no macOS/Linux wheels exist on PyPI).
+# The platform marker below makes pip install it AUTOMATICALLY on Windows and
+# SKIP it on macOS/Linux — the same file works on both, no editing needed:
+#   * Windows (live trading): MetaTrader5 is installed -> real broker.
+#   * macOS/Linux (development): it is skipped -> dashboard runs in demo mode.
+MetaTrader5>=5.0.45 ; platform_system == "Windows"   # live trading + history
+PyYAML>=6.0
+pandas>=2.0              # backtester
+numpy>=1.24
+Flask>=3.0              # DC TRADE dashboard
+openpyxl>=3.1           # read uploaded .xlsx files in the Backtest tab
+certifi>=2023.0         # CA bundle for the free-data HTTPS calls (Backtest tab)

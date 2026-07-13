@@ -1,0 +1,25 @@
+# Project folder local ignores
+DC_TRADE/.DS_Store
+DC_TRADE/.idea/
+DC_TRADE/venv/
+DC_TRADE/.venv/
+DC_TRADE/__pycache__/
+DC_TRADE/**/*.py[cod]
+DC_TRADE/.pytest_cache/
+DC_TRADE/.mypy_cache/
+DC_TRADE/.ruff_cache/
+DC_TRADE/config.yaml
+DC_TRADE/.claude/settings.local.json
+DC_TRADE/data/*.csv
+DC_TRADE/data/*.json
+DC_TRADE/data/*.sqlite
+DC_TRADE/data/*.db
+DC_TRADE/data/*.parquet
+DC_TRADE/data/*.pkl
+DC_TRADE/data/*.pickle
+
+# Repository-root local files
+.idea/
+__MACOSX/
+.DS_Store
+Thumbs.db

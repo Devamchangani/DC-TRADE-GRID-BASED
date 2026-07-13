@@ -1,0 +1,52 @@
+# ============================================================
+#  DC TRADE - example configuration
+#  Copy this file to config.yaml and fill in local credentials.
+# ============================================================
+
+mt5:
+  # Leave login blank (0) to attach to a terminal you've already logged into.
+  login:            0
+  password:         ""
+  server:           "MetaQuotes-Demo"
+  terminal_path:    ""            # e.g. "C:/Program Files/MetaTrader 5/terminal64.exe"
+
+bot:
+  enable_trading:   false
+  loop_seconds:     2
+  magic_base:       159887200
+  strategy_type:    "without_sl"  # "grid" or "without_sl"
+
+symbols:
+  - name:            "XAUUSD"
+    enabled:         true
+    base_lot:        0.02
+    lot_step:        0.02
+    max_levels:      10
+    grid_step_pts:   180
+    take_profit_pts: 600
+    trade_buy_side:  true
+    trade_sell_side: true
+
+  - name:            "BTCUSDc"
+    enabled:         false
+    base_lot:        0.01
+    lot_step:        0.02
+    max_levels:      10
+    grid_step_pts:   4000
+    take_profit_pts: 30000
+    trade_buy_side:  true
+    trade_sell_side: true
+
+exit:
+  use_money_tp:      true
+  profit_per_001lot: 3.0
+
+loss_control:
+  use_side_stop:      true
+  max_loss_per_side:  5000.0
+  cooldown_seconds:   3600
+
+safety:
+  use_equity_floor:  true
+  equity_floor_pct:  70.0
+  max_spread_pts:    0

@@ -1,0 +1,64 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python packaging and build output
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Test, coverage, and type-check caches
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.local
+config.yaml
+.claude/settings.local.json
+
+# Logs and runtime output
+*.log
+logs/
+tmp/
+temp/
+
+# Data/output files that are usually generated locally
+data/*.csv
+data/*.json
+data/*.sqlite
+data/*.db
+data/*.parquet
+data/*.pkl
+data/*.pickle
+!data/.gitkeep
+
+# IDE/editor files
+.claude/*
+!.claude/launch.json
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+__MACOSX/
